@@ -3626,9 +3626,9 @@ function resetToSetupScreen(){
 //  کسٹمرز کی فعال سبسکرپشن ختم کرنا مناسب نہیں۔ لائسنس کی اصل تصدیق
 //  ہمیشہ Google Play سے ہوتی ہے، اس لیے یہاں ریسیٹ کی ضرورت نہیں)
 // ============================================================
-const FF_APP_VERSION = 'FF1711TU038';
+const FF_APP_VERSION = 'FF0112TU039';
 // ---------- ہر ریلیز پر ایک چھوٹی لائن (انگریزی) — Update complete کارڈ میں دکھتی ہے ----------
-const FF_UPDATE_NOTE = 'Updates now install quietly in the background — no update card; only the owner sees a thin progress bar';
+const FF_UPDATE_NOTE = 'Data safety: the phone now keeps this app\'s data as permanent storage, so Android does not clear it when space is low';
 // ---------- FF910FR011: اپڈیٹ پٹی — اپڈیٹ کے دوران "انتظار کریں"، بعد میں پرانا/نیا ورژن ----------
 const FF_UPD_KEY = 'ff_update_from_version';
 let _ffUpdShown = false;
@@ -9951,7 +9951,7 @@ function generateFFPOSFileName(d){
   return 'FFPOS'+DD+M+DAY+HH+MM;
 }
 
-const APP_VERSION = 'FF1711TU038';
+const APP_VERSION = 'FF0112TU039';
 document.addEventListener('DOMContentLoaded', function(){
   const el = document.getElementById('appVersionVal');
   if(el) el.textContent = APP_VERSION;
@@ -10454,12 +10454,15 @@ if ('serviceWorker' in navigator) {
   try{ new MutationObserver(function(){ if(!queued){ queued = true; requestAnimationFrame(scan); } }).observe(document.documentElement, {childList:true, subtree:true}); }catch(e){}
 })();
 </script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="FFPOS" data-ver="FF1711TU038" defer></script> <!-- 🆘 FF0511TH033: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="FFPOS" data-ver="FF0112TU039" defer></script> <!-- 🆘 FF0511TH033: PBT Help Desk -->
 <script>
 /* 🔐 FF1711TU038 (مالک کا حکم): ہیلپ ڈیسک «🔐 ڈویلپر پینل» سے `?devpanel=1` — لوڈ کے بعد ڈویلپر کنسول خود کھلتا ہے (7 ٹیپ نہیں)۔ یہ الگ ویب سائٹ ہے، اس لیے پاس ورڈ یہیں «Change password» سے لگتا ہے۔ */
 (function(){ try{ if(!/[?&]devpanel=1\b/.test(location.search)) return;
   window.addEventListener('load', () => setTimeout(() => { try{ openDevConsole(); }catch(e){} }, 2500));
 }catch(e){} })();
+</script>
+<script id="ffPersist039">/* 🛡️ FF0112TU039 (مالک کا حکم — ڈیٹا کی حفاظت، قدم 1): فون سے پکی جگہ — جگہ کم ہونے پر اینڈرائیڈ / کروم خود ڈیٹا نہ مٹائے */
+try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(function(p){ if(!p) navigator.storage.persist(); }).catch(function(){}); }catch(e){}
 </script>
 </body>
 </html>
