@@ -1,5 +1,5 @@
 // FF POS — Service Worker (بنیادی آف لائن سپورٹ)
-const CACHE_NAME = 'ffpos-cache-FF0112TU039';
+const CACHE_NAME = 'ffpos-cache-FF0212WE040';
 const CORE_ASSETS = [
   './',
   './index.html',
