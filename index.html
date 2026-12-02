@@ -3271,7 +3271,7 @@ async function verifyPurchaseOnServer(purchaseToken, sku){
     const res = await fetch(PLAY_VERIFY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ purchaseToken, sku: sku || '', packageName: FF_PACKAGE_NAME }),
+      body: JSON.stringify(Object.assign({ purchaseToken, sku: sku || '', packageName: FF_PACKAGE_NAME }, (function(){ try{ const m = JSON.parse(localStorage.getItem('ff_id_v1') || 'null') || {}; const c = getBillCfg(); return m.id ? { aio: m.id, name: c.shopName || '', mobile: String(c.phone || '') } : {}; }catch(e){ return {}; } })())),   /* FF0212WE040: Play خریداری اسی FF ID پر (ہیلپ ڈیسک میں نظر آئے) */
       signal: ctrl.signal
     });
     clearTimeout(timer);
@@ -3401,7 +3401,7 @@ function getContactWA(){
 }
 
 function openGmailCompose(){
-  const uid = FF_UID;
+  const uid = _ffShowId();
   const sub = encodeURIComponent('FF POS — Support Request — ID: ' + uid);
   const body = encodeURIComponent(
     'Assalam o Alaikum,\n\nMujhe FF POS app ke bare mein madad chahiye.\n\nMera ID: ' + uid + '\n\nShukria'
@@ -3413,7 +3413,7 @@ function openGmailCompose(){
 function ffHelp(t){ try{ if(window.PBTHelp && PBTHelp.open){ PBTHelp.open({ app:'FFPOS', text: t || '', type:'ask' }); return; } }catch(e){} try{ openHelpDesk(); }catch(e){} }
 function openWhatsAppChat(){ ffHelp('FF POS — مدد چاہیے\nMy ID: ' + (typeof FF_UID !== 'undefined' ? FF_UID : '')); }
 function _oldWhatsAppChat(){
-  const uid = FF_UID;
+  const uid = _ffShowId();
   const msg = encodeURIComponent(
     'Assalam o Alaikum, mujhe FF POS app ke bare mein madad chahiye.\nMera ID: ' + uid
   );
@@ -3448,7 +3448,10 @@ function closeContactModal(){
 const FF_OPEN_FOR_TESTING = true;
 
 // Google Play کی ادا شدہ سبسکرپشن فعال ہے؟
-function _paidActive(){ return localStorage.getItem('ff_play_active') === '1'; }
+/* FF0212WE040 (مالک کا حکم): FF ID پر لگا پیکج بھی ادا شدہ مانا جائے (سرور /entclaim app FF) — ایپ میں کسی قیمت / کوڈ / ادائیگی کا ذکر نہیں */
+function _ffShowId(){ try{ return (JSON.parse(localStorage.getItem('ff_id_v1') || 'null') || {}).id || FF_UID; }catch(e){ return FF_UID; } }   /* FF0212WE040: پرانے ID خانوں میں FF ID */
+function _ffIdActive(){ try{ const m = JSON.parse(localStorage.getItem('ff_id_v1') || 'null') || {}; return !!(m.life || (m.exp || 0) > Date.now()); }catch(e){ return false; } }
+function _paidActive(){ return localStorage.getItem('ff_play_active') === '1' || _ffIdActive(); }
 
 // ============================================================
 // اپنا مفت ٹرائل — 7 دن، بغیر کارڈ اور بغیر Google Play کے
@@ -3626,9 +3629,9 @@ function resetToSetupScreen(){
 //  کسٹمرز کی فعال سبسکرپشن ختم کرنا مناسب نہیں۔ لائسنس کی اصل تصدیق
 //  ہمیشہ Google Play سے ہوتی ہے، اس لیے یہاں ریسیٹ کی ضرورت نہیں)
 // ============================================================
-const FF_APP_VERSION = 'FF0112TU039';
+const FF_APP_VERSION = 'FF0212WE040';
 // ---------- ہر ریلیز پر ایک چھوٹی لائن (انگریزی) — Update complete کارڈ میں دکھتی ہے ----------
-const FF_UPDATE_NOTE = 'Data safety: the phone now keeps this app\'s data as permanent storage, so Android does not clear it when space is low';
+const FF_UPDATE_NOTE = 'Your FFPOS ID (FF ID) is now shown in place of the old ID — support can see your subscription days directly';
 // ---------- FF910FR011: اپڈیٹ پٹی — اپڈیٹ کے دوران "انتظار کریں"، بعد میں پرانا/نیا ورژن ----------
 const FF_UPD_KEY = 'ff_update_from_version';
 let _ffUpdShown = false;
@@ -3719,7 +3722,7 @@ function unlockApp(){
 const FF_TESTING_MODE = false;
 
 async function bootApp(){
-  const uid = FF_UID;
+  const uid = _ffShowId();
   ['setupUidShow','expiredUidShow','ownerUidDisplay','settingsUidDisplay'].forEach(id=>{
     const el = document.getElementById(id);
     if(el) el.textContent = uid;
@@ -3804,7 +3807,7 @@ function showGateChecking(){
   const g = document.getElementById('ffGate');
   if(!g) return;
   const v = document.getElementById('gateVer'); if(v) v.textContent = FF_APP_VERSION;
-  const u = document.getElementById('gateUidShow'); if(u) u.textContent = FF_UID;
+  const u = document.getElementById('gateUidShow'); if(u) u.textContent = _ffShowId();
   window._gateChecking = true;
   g.classList.remove('inapp'); g.classList.add('show');
 }
@@ -3813,7 +3816,7 @@ function showGate(inApp){
   if(!g){ unlockApp(); return; }
   window._gateChecking = false;
   const v = document.getElementById('gateVer'); if(v) v.textContent = FF_APP_VERSION;
-  const u = document.getElementById('gateUidShow'); if(u) u.textContent = FF_UID;
+  const u = document.getElementById('gateUidShow'); if(u) u.textContent = _ffShowId();
   const sub = getSubStatus();
   const btn = document.getElementById('ffGateBtn');
   const link = document.getElementById('ffGatePlanLink');
@@ -9951,7 +9954,7 @@ function generateFFPOSFileName(d){
   return 'FFPOS'+DD+M+DAY+HH+MM;
 }
 
-const APP_VERSION = 'FF0112TU039';
+const APP_VERSION = 'FF0212WE040';
 document.addEventListener('DOMContentLoaded', function(){
   const el = document.getElementById('appVersionVal');
   if(el) el.textContent = APP_VERSION;
@@ -10454,7 +10457,7 @@ if ('serviceWorker' in navigator) {
   try{ new MutationObserver(function(){ if(!queued){ queued = true; requestAnimationFrame(scan); } }).observe(document.documentElement, {childList:true, subtree:true}); }catch(e){}
 })();
 </script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="FFPOS" data-ver="FF0112TU039" defer></script> <!-- 🆘 FF0511TH033: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="FFPOS" data-ver="FF0212WE040" defer></script> <!-- 🆘 FF0511TH033: PBT Help Desk -->
 <script>
 /* 🔐 FF1711TU038 (مالک کا حکم): ہیلپ ڈیسک «🔐 ڈویلپر پینل» سے `?devpanel=1` — لوڈ کے بعد ڈویلپر کنسول خود کھلتا ہے (7 ٹیپ نہیں)۔ یہ الگ ویب سائٹ ہے، اس لیے پاس ورڈ یہیں «Change password» سے لگتا ہے۔ */
 (function(){ try{ if(!/[?&]devpanel=1\b/.test(location.search)) return;
@@ -10463,6 +10466,54 @@ if ('serviceWorker' in navigator) {
 </script>
 <script id="ffPersist039">/* 🛡️ FF0112TU039 (مالک کا حکم — ڈیٹا کی حفاظت، قدم 1): فون سے پکی جگہ — جگہ کم ہونے پر اینڈرائیڈ / کروم خود ڈیٹا نہ مٹائے */
 try{ if(navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(function(p){ if(!p) navigator.storage.persist(); }).catch(function(){}); }catch(e){}
+</script>
+<script id="ffId040">
+/* 🆔 FF0212WE040 (مالک کا حکم — AIO / سبزی منڈی جیسا): اس فون کی اپنی «FF ID» — خاموشی سے سرور (AIO worker /aioid، app FF) پر بنتی ہے
+   (دکان کا نام + بل والا فون، اگر لکھا ہو)؛ ہیلپ ڈیسک «💳 پیکج و سبسکرپشن ← FFPOS» میں نظر آتی ہے۔ Google Play خریداری بھی اسی ID پر جاتی ہے۔
+   مالک ہیلپ ڈیسک سے ID پر پیکج لگائے تو یہ فون خود چالو (/entclaim) — ایپ میں قیمت، کوڈ، ادائیگی یا واٹس ایپ کا کوئی ذکر نہیں (پلے اسٹور پالیسی)۔
+   پرانے «ID: 12345» والے خانوں میں اب FF ID۔ کلید: ff_id_v1 */
+(function(){
+  const W = 'https://aio-pos-verify.pbtcodelabs.workers.dev';
+  function me(){ try{ return JSON.parse(localStorage.getItem('ff_id_v1') || 'null') || {}; }catch(e){ return {}; } }
+  function save(m){ try{ localStorage.setItem('ff_id_v1', JSON.stringify(m)); }catch(e){} }
+  function fpv(){ try{ const f = [String(navigator.userAgent || '').replace(/\d+/g, ''), Math.min(screen.width, screen.height), Math.max(screen.width, screen.height), navigator.hardwareConcurrency || 2, new Date().getTimezoneOffset(), navigator.language || ''].join('|');
+    let h1 = 5381, h2 = 52711; for(let i = 0; i < f.length; i++){ const c = f.charCodeAt(i); h1 = (h1 * 33) ^ c; h2 = (h2 * 31 + c) | 0; } return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36); }catch(e){ return ''; } }
+  function dev(){ const m = me(); if(!m.dev){ m.dev = 'F' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); save(m); } return m.dev; }
+  async function post(path, body){ const r = await fetch(W + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return r.json(); }
+  const cfg = () => { try{ return getBillCfg(); }catch(e){ return {}; } };
+  let regBusy = false, last = 0, busy = false;
+  async function reg(force){
+    if(regBusy || navigator.onLine === false) return; const m = me(), c = cfg();
+    const name = String(c.shopName || 'FFPOS').trim().slice(0, 60), mob = String(c.phone || '').replace(/\D/g, '').slice(-11);
+    const sig = name + '|' + mob; if(m.id && m.sig === sig && !force) return;
+    regBusy = true;
+    try{ const r = await post('/aioid', { op: 'reg', app: 'FF', dev: dev(), fp: fpv(), name: name.length < 2 ? name + ' FF' : name, mobile: mob.length >= 10 ? mob : '', gmail: '' });
+      if(r && r.ok && r.id){ const m2 = me(); m2.id = r.id; m2.sig = sig; m2.at = r.at || Date.now(); save(m2); paint(); check(true); } }catch(e){}
+    regBusy = false;
+  }
+  async function check(force){
+    const m = me(); if(!m.id || !m.dev || busy || navigator.onLine === false) return;
+    if(!force && Date.now() - last < 10 * 60e3) return; busy = true; last = Date.now();
+    try{
+      const r = await post('/entclaim', { app: 'FF', kind: 'a', aio: m.id, adev: m.dev, dev: m.dev });
+      const m2 = me(), was = !!(m2.life || (m2.exp || 0) > Date.now());
+      if(r && r.ok && (r.life || (r.exp || 0) > Date.now())){ m2.exp = r.life ? 0 : r.exp; m2.life = !!r.life; save(m2);
+        if(!was){ try{ showToast('🎉 Subscription active — thank you!'); }catch(e){} setTimeout(() => { try{ location.reload(); }catch(e){} }, 2500); } }
+      else if(r && (r.ok === false) && (r.reason === 'revoked' || r.reason === 'none')){ if(m2.exp || m2.life){ m2.exp = 0; m2.life = false; save(m2); } }
+      else if(r && r.ok && (r.exp || 0) <= Date.now() && !r.life){ m2.exp = r.exp || 0; m2.life = false; save(m2); }
+    }catch(e){}
+    busy = false;
+  }
+  function paint(){
+    const id = me().id; if(!id) return;
+    ['gateUidShow', 'setupUidShow', 'expiredUidShow', 'ownerUidDisplay', 'settingsUidDisplay', 'contactUidShow'].forEach(k => { const el = document.getElementById(k); if(el && el.textContent !== id) el.textContent = id; });
+  }
+  window.ffIdMe = me; window.ffIdCheck = check;
+  setTimeout(() => { reg(); check(true); paint(); }, 3500);
+  setInterval(() => { reg(); check(false); paint(); }, 30e3);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible'){ reg(); check(false); paint(); } });
+  window.addEventListener('online', () => { reg(true); check(true); });
+})();
 </script>
 </body>
 </html>
